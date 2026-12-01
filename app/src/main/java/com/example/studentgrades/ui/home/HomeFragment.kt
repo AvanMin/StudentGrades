@@ -196,10 +196,7 @@ class HomeFragment : Fragment() {
                 cachedDisciplines = items.map { it.discipline }
                 updateFilterAndSortLabels(filter, sort)
 
-                val isFilterActive = filter.disciplineId != null ||
-                        !filter.workType.isNullOrBlank() ||
-                        filter.dateFrom != null ||
-                        filter.dateTo != null
+                val isFilterActive = checkFilterActive(filter)
 
                 val filteredItems = items
                     .filter { filter.disciplineId == null || it.discipline.id == filter.disciplineId }
@@ -209,8 +206,8 @@ class HomeFragment : Fragment() {
                             null
                         } else {
                             val sortedGrades = Sprint4Analytics.sortGrades(matchingGrades, sort)
-                            val avg = Sprint4Analytics.calculateAverage(sortedGrades)
-                            val uiItem = DisciplineUiItem(dwg.discipline, sortedGrades.size, avg)
+                            val weightedDisciplineAvg = Sprint4Analytics.calculateWeightedAverage(sortedGrades)
+                            val uiItem = DisciplineUiItem(dwg.discipline, sortedGrades.size, weightedDisciplineAvg)
                             uiItem to sortedGrades
                         }
                     }
@@ -256,6 +253,13 @@ class HomeFragment : Fragment() {
         }
     }
 
+    private fun checkFilterActive(filter: GradeFilter): Boolean {
+        return filter.disciplineId != null ||
+                !filter.workType.isNullOrBlank() ||
+                filter.dateFrom != null ||
+                filter.dateTo != null
+    }
+
     private fun updateFilterAndSortLabels(filter: GradeFilter, sort: GradeSort) {
         val selectedDiscipline = cachedDisciplines.find { it.id == filter.disciplineId }
         binding.tvQuickSort.text = if (selectedDiscipline != null) {
@@ -269,12 +273,8 @@ class HomeFragment : Fragment() {
             }
         }
 
-        val isFilterActive = filter.disciplineId != null ||
-                !filter.workType.isNullOrBlank() ||
-                filter.dateFrom != null ||
-                filter.dateTo != null
         val ctx = requireContext()
-        if (isFilterActive) {
+        if (checkFilterActive(filter)) {
             binding.btnFilter.setCardBackgroundColor(0xFFE8F0FE.toInt())
             binding.btnFilter.strokeColor = ContextCompat.getColor(ctx, R.color.primary_blue)
         } else {

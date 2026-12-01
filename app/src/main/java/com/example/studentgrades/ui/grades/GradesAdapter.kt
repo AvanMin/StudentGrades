@@ -11,6 +11,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.example.studentgrades.R
 import com.example.studentgrades.data.model.Grade
 import com.example.studentgrades.databinding.ItemGradeBinding
+import com.example.studentgrades.domain.Sprint4Analytics
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -41,12 +42,17 @@ class GradesAdapter(
     inner class ViewHolder(private val binding: ItemGradeBinding) :
         RecyclerView.ViewHolder(binding.root) {
 
-        // Заполнение карточки данными оценки: балл, тип работы, дата, цвет и комментарий
+        // Заполнение карточки данными оценки: балл, тип работы, дата с весом, цвет и комментарий
         fun bind(item: Grade) {
             val ctx = binding.root.context
             binding.tvGradeBadge.text = item.value.toString()
             binding.tvWorkType.text = item.workType
-            binding.tvGradeDate.text = dateFormatter.format(Date(item.date))
+
+            // Получаем коэффициент веса для типа работы и выводим рядом с датой
+            val weight = Sprint4Analytics.getWorkTypeWeight(item.workType)
+            val dateStr = dateFormatter.format(Date(item.date))
+            val weightStr = String.format(Locale.US, "×%.1f", weight)
+            binding.tvGradeDate.text = "$dateStr • Вес: $weightStr"
 
             // Выбор цвета текста и фона бейджа в зависимости от значения оценки (2–5)
             val (textColorRes, bgColorRes) = when (item.value) {

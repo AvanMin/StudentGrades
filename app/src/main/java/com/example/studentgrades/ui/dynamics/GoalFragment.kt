@@ -94,23 +94,28 @@ class GoalFragment : Fragment() {
         val maxPossibleFormatted = String.format(Locale.US, "%.2f", maxPossibleAvg)
 
         when {
-            // Случай 1: Цель недостижима за 1 работу (нужна оценка больше 5)
+            // Случай 1: Цель недостижима за 1 работу (требуется больше 5 баллов)
             exactNeeded > 5.0001 -> {
-                val exactNeededFormatted = String.format(Locale.US, "%.2f", exactNeeded)
+                val extraInfo = if (target < 5.0) {
+                    val fivesNeeded = ceil((target * currentCount - currentSum) / (5.0 - target) - 0.0001)
+                        .toInt()
+                        .coerceAtLeast(2)
+                    "Чтобы выйти на $targetFormatted, нужно получить пятёрки за следующие $fivesNeeded работ подряд."
+                } else {
+                    "Выйти на ровно 5.00 невозможно, так как уже есть оценки ниже пятёрки."
+                }
 
                 binding.cardStatusAlert.visibility = View.VISIBLE
                 binding.cardStatusAlert.setCardBackgroundColor(0xFFFDECEA.toInt())
                 binding.tvStatusTitle.setTextColor(0xFFC5221F.toInt())
                 binding.tvStatusDescription.setTextColor(0xFFC5221F.toInt())
-                binding.tvStatusTitle.text = "Цель недостижима"
+                binding.tvStatusTitle.text = "За одну работу цель недостижима"
                 binding.tvStatusDescription.text =
-                    "Для $targetFormatted нужна оценка $exactNeededFormatted.\n" +
-                            "Максимум за одну работу — 5.\n" +
-                            "Средний балл станет не выше $maxPossibleFormatted."
+                    "Даже при получении 5 за следующую работу средний балл поднимется максимум до $maxPossibleFormatted.\n$extraInfo"
 
                 binding.cardNeededGrade.visibility = View.VISIBLE
-                binding.tvNeededSubtitleTop.text = "Если снизить цель до $maxPossibleFormatted"
-                binding.tvNeededGradeValue.text = "Нужна оценка: 5"
+                binding.tvNeededSubtitleTop.text = "Максимальный результат после 1 работы"
+                binding.tvNeededGradeValue.text = "Оценка 5 → балл $maxPossibleFormatted"
             }
 
             // Случай 2: Цель уже достигнута (достаточно даже минимальной оценки)

@@ -137,16 +137,17 @@ class DisciplineGradesFragment : Fragment() {
                 val filtered = Sprint4Analytics.filterGrades(allGrades, filter)
                 Sprint4Analytics.sortGrades(filtered, sort)
             }.collect { grades ->
-                // Обновление списка оценок, среднего балла и счётчика на экране
+                // Обновление списка оценок, взвешенного среднего балла и счётчика на экране
                 currentGradesCount = grades.size
                 adapter.submitList(grades)
                 binding.tvEmptyGrades.visibility = if (grades.isEmpty()) View.VISIBLE else View.GONE
 
                 val filterHint = if (hasActiveSubFilters()) " (фильтр)" else ""
-                val avg = Sprint4Analytics.calculateAverage(grades)
+                val weightedAvg = Sprint4Analytics.calculateWeightedAverage(grades)
 
-                binding.tvDisciplineAvg.text = if (avg == null) "—" else Sprint4Analytics.formatAverage(avg)
-                binding.tvGradesInfo.text = "Средний балл • ${grades.size} оценок$filterHint"
+                binding.tvDisciplineAvg.text =
+                    if (weightedAvg == null) "—" else Sprint4Analytics.formatAverage(weightedAvg)
+                binding.tvGradesInfo.text = "Взвешенный балл • ${grades.size} оценок$filterHint"
             }
         }
     }
